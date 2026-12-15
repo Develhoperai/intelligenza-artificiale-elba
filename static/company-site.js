@@ -169,6 +169,20 @@
       .catch(() => { world.dataset.sceneState = 'fallback'; });
   };
 
+  // Decisione 15/12 (F0.2): i clic su WhatsApp e telefono passano dal link contato della piattaforma SEO, che porta al
+  // contatto registrato del progetto. Una navigazione, non una richiesta: la CSP (connect-src) non la blocca. Solo percorso e tipo.
+  const VAI = 'https://seo.152.228.135.195.sslip.io/feed/intelligenza-artificiale-elba/vai';
+  const counted = (kind, text = '') => `${VAI}?tipo=${kind}&pagina=${encodeURIComponent(location.pathname)}${text ? '&testo=' + encodeURIComponent(text) : ''}`;
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href]');
+    const href = link?.href || '';
+    const kind = /^https?:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href) ? 'whatsapp' : /^tel:/i.test(href) ? 'tel' : null;
+    if (!kind || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    if (link.target === '_blank') window.open(counted(kind), '_blank', 'noopener');
+    else location.href = counted(kind);
+  });
+
   // Urgent requests: build the message here and hand it to the visitor's own WhatsApp. Nothing is sent to the site.
   const whatsapp = document.getElementById('whatsapp-form');
   whatsapp?.addEventListener('submit', event => {
@@ -177,7 +191,7 @@
     const f = whatsapp.elements;
     const who = f.business.value.trim() ? `${f.name.value.trim()} (${f.business.value.trim()})` : f.name.value.trim();
     const text = `Ciao, sono ${who}. Scrivo dal sito Intelligenza Artificiale Elba.\n\n${f.message.value.trim()}`;
-    window.open(`https://wa.me/${whatsapp.dataset.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    window.open(counted('whatsapp', text), '_blank', 'noopener');
   });
 
   document.addEventListener('visibilitychange', playVideo);
